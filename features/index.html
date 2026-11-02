@@ -41,8 +41,9 @@
         search, practice speed and section loops, Demucs stems, left-handed /
         inverted highway layout, a 3D chart whose camera math and note clock
         stay locked to the audio callback, a wrapping TabSheet that infers
-        rhythm notation from the same beat map the highway uses for bar
-        lines, capo indication from the arrangement manifest, lead / rhythm /
+        rhythm notation, time signature, BPM, and key from the same beat
+        map the highway uses for bar lines, capo indication from the
+        arrangement manifest, lead / rhythm /
         bass / combo (and bonus) parts, and a Chords + Lyrics sheet for
         following names with the words — from one C + raylib codebase on macOS,
         Windows, Linux x86_64, and WebAssembly.
@@ -73,7 +74,13 @@
             <li><a href="#highway-sync">How the chart locks to audio</a></li>
           </ol>
         </li>
-        <li><a href="#tabsheet">TabSheet</a></li>
+        <li>
+          <a href="#tabsheet">TabSheet</a>
+          <ol>
+            <li><a href="#tabsheet-rhythm">How the musical notation is determined</a></li>
+            <li><a href="#tabsheet-meta">Time signature, tempo, and key</a></li>
+          </ol>
+        </li>
         <li><a href="#capo">Capo indication</a></li>
         <li><a href="#chords-lyrics">Chords + Lyrics</a></li>
         <li><a href="#threading">Keeping the UI smooth</a></li>
@@ -998,6 +1005,13 @@
         Settings can hide them
         (<strong>Bar lines (measure starts)</strong>, on by default).
       </p>
+      <p>
+        Those same downbeats fill the chip in the bottom-left of a highway
+        cell — <code>4/4 · 120 BPM · E minor (est.)</code> — and the matching
+        line on the TabSheet header. How the meter, tempo, and key are
+        worked out is under
+        <a href="#tabsheet-meta">time signature, tempo, and key</a>.
+      </p>
 
       <h3 id="highway-psarc">Notes in PSARC / SNG</h3>
       <p>
@@ -1330,7 +1344,151 @@
         a downbeat is written on that downbeat, in the same bar as its
         rhythm symbol. When a note sounds, its digit and its rhythm
         symbol flash brighter (colour only — glyphs never grow) and fade
-        across the written length.
+        across the written length. Songs over 10 minutes keep the full beat
+        map, but the rhythm row only covers the
+        <a href="#long-songs">loaded note window</a>.
+      </p>
+
+      <h3 id="tabsheet-meta">Time signature, tempo, and key</h3>
+      <p>
+        A PSARC does not store a time signature, a reliable tempo, or a
+        musical key. The SNG beat map has a time and a downbeat flag. The
+        manifest’s <code>SongKey</code> is an id, not a key name, and
+        <code>SongAverageTempo</code> is often wrong. Rock N Roller derives
+        all three from the chart (<code>chart_meta</code>). The key estimate is
+        a port of
+        <a href="https://github.com/arpan2711/quickRS-player" rel="noopener">quickRS</a>
+        <code>keyguess.rs</code>. Each arrangement is scored on its own
+        notes, tuning, and capo, so lead and bass can disagree.
+      </p>
+      <p>The result shows in two places:</p>
+      <ul>
+        <li>
+          <strong>3D highway</strong> — a chip in the bottom-left of the
+          cell: <code>4/4 · 120 BPM · E minor (est.)</code>. Meter and tempo
+          are the bar under the playhead. The key is one estimate for the
+          notes currently loaded.
+        </li>
+        <li>
+          <strong>TabSheet</strong> — the same facts on the right of the
+          header, with <code>Key:</code> before the name. On the staff, a
+          large time signature opens the first counted bar and any later
+          bar whose beat count changes. A tempo mark sits in the marks lane
+          on the first bar and at a lasting tempo change: a quarter note
+          equals the BPM (<code>quarter = N</code> in the music font, or
+          <code>N BPM</code> when that font is missing).
+        </li>
+      </ul>
+      <table class="specs">
+        <thead>
+          <tr>
+            <th>Fact</th>
+            <th>Taken from</th>
+            <th>Written as</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Time signature</td>
+            <td>Beats between downbeats</td>
+            <td><code>N/4</code> — always a quarter-note beat</td>
+          </tr>
+          <tr>
+            <td>Tempo</td>
+            <td>Bar length and that beat count</td>
+            <td>Quarter-note BPM, marked when a change sticks</td>
+          </tr>
+          <tr>
+            <td>Key</td>
+            <td>Sustain-weighted pitch classes vs. Krumhansl–Kessler profiles</td>
+            <td><code>E minor (est.)</code> — hidden when unsure</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        <strong>Time signature.</strong> A measure is the span from one
+        <code>BEAT_FIRST_OF_MEASURE</code> downbeat to the next — the same
+        events that draw <a href="#highway-bars">highway bar lines</a>. The
+        numerator is how many beats sit in that span. The denominator is
+        always 4: a Rocksmith beat is a quarter note, and the file never
+        says whether the charter meant 6/8. A shuffle with a downbeat every
+        two beats reads as <code>2/4</code>; a downbeat every six reads as
+        <code>6/4</code>.
+      </p>
+      <p>
+        A signature is printed on the first counted bar, then only when the
+        beat count changes. The pickup (bar number 0, before the first
+        downbeat) is an anacrusis and stays unsigned. The last bar is cut
+        at the end of the song, so its length is left unsigned too. A span
+        shorter than 50&nbsp;ms, or with no beats, is skipped as well.
+      </p>
+
+      <p>
+        <strong>Tempo.</strong> Quarter-note BPM of one bar is its beat
+        count times 60, divided by its length in seconds. A bar under
+        50&nbsp;ms, or with no beats, has none:
+      </p>
+      <p class="formula">
+        BPM = 60 · beat_count / (bar_end − bar_start)
+      </p>
+      <p>
+        Hand-mapped beat times wander a few percent from bar to bar, so a
+        raw per-bar number would flicker. A mark is the rounded mean of a
+        run of counted bars (up to eight) that stay within <strong>6%</strong>
+        of the bar that opened the run. The first counted bar always opens
+        one. Later, a new mark needs a change of more than 6% from the
+        tempo in force, <em>and</em> the next counted bar has to land
+        within 6% of the new one. A single fast or slow bar stays unmarked.
+        Unmarked bars keep the last printed tempo, which is what the
+        highway chip and the TabSheet header show between marks.
+      </p>
+
+      <p>
+        <strong>Key.</strong> The estimate is which of 24 keys (12 tonics
+        × major / minor) best matches the arrangement’s pitches. String 0
+        is the low string. Open MIDI, before tuning, is E2 A2 D3 G3 B3 E4
+        on guitar and E1 A1 D2 G2 on bass. Tuning is one semitone offset per
+        string (<code>-2 0 0 0 0 0</code> is Drop D). A fret below
+        the capo, including open, sounds at the capo fret:
+      </p>
+      <p class="formula">
+        midi = open[string] + tuning[string] + fret<br />
+        pitch class = midi mod 12 &nbsp; (0 = C … 11 = B)
+      </p>
+      <p>
+        Mutes, fret-hand mutes, and harmonics are left out — they do not
+        sound the fretted pitch. Every other note adds
+      </p>
+      <p class="formula">
+        weight = 0.12 + min(sustain, 2) &nbsp; seconds
+      </p>
+      <p>
+        The 0.12&nbsp;s keeps a short pick from vanishing; the cap at
+        2&nbsp;s stops one held chord from owning the count. If the weights
+        sum to less than 4, there is no key.
+      </p>
+      <p>
+        That 12-bin histogram is correlated (Pearson) with the
+        Krumhansl–Kessler major and minor profiles, each rotated so its
+        tonic sits on C through B. The highest correlation wins. Below
+        <strong>0.35</strong> the key is hidden. Otherwise the label is
+        <code>E minor</code> or <code>Bb major</code>, and the UI adds
+        <code>(est.)</code>. Major names use flats (<code>Db</code>,
+        <code>Eb</code>, <code>Ab</code>, <code>Bb</code>). Minor names use
+        <code>C#</code> and <code>G#</code>, and flats for
+        <code>Eb</code> and <code>Bb</code>.
+      </p>
+      <p>
+        It is one key for the loaded notes, not a key per section. A riff
+        on the relative minor often scores as the relative major, and the
+        other way around: the profiles cannot separate a mode from its
+        relative when the chart never states a tonic chord. On a song over
+        10 minutes the beat map (and so the meter and tempo) stays
+        whole-song, while the key — like the
+        <a href="#tabsheet-rhythm">rhythm row</a> — is scored from the
+        <a href="#long-songs">3-minute note window</a> and estimated again
+        when that window slides.
       </p>
 
       <h2 id="capo">Capo indication</h2>
