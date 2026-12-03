@@ -177,7 +177,9 @@ body {
 }
 
 .page__nav a {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 24px;
   line-height: 1;
   padding: 4px 8px 6px;
@@ -188,6 +190,14 @@ body {
 
 .page__nav a:hover {
   border-color: var(--rnr-yellow);
+}
+
+/* Pixel icons: pixelarticons, Copyright (c) 2019 Gerrit Halfmann, MIT. */
+.page__nav .nav__icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  shape-rendering: crispEdges;
 }
 
 .page__nav a[aria-current="page"] {
