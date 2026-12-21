@@ -129,6 +129,13 @@
     color: #444;
   }
 
+  figure.hw-fig--diagram img {
+    max-height: 22cm;
+    width: auto;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   table.specs th,
   table.versions th {
     background: #ffde44;

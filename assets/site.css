@@ -299,6 +299,16 @@ figure.hw-fig svg {
   height: auto;
 }
 
+figure.hw-fig--diagram img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  background: #17171c;
+  image-rendering: auto;
+}
+
 figure.hw-fig figcaption {
   font-size: 16px;
   line-height: 1.25;
@@ -376,6 +386,14 @@ kbd {
 .lede {
   font-size: 1.1rem;
   line-height: 1.6;
+}
+
+/* One-line purpose under a docs heading: what the feature is for. */
+.goal {
+  margin: 0.5rem 0 1rem;
+  padding: 0.5rem 0.8rem;
+  background: var(--surface);
+  border-left: 4px solid var(--rnr-yellow);
 }
 
 .callout {

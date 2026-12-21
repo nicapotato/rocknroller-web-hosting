@@ -1,0 +1,10 @@
+flowchart TD
+  input["note times + how long each is held<br/>+ the chart's beats"] --> snap["Snap<br/>each note start to the nearest 16th,<br/>or a triplet position when it fits better"]
+  snap --> len["Length<br/>not held: to the end of the beat<br/>held: to the release, rounded more<br/>coarsely the longer it is"]
+  len --> clip["never past the next note<br/>leftover time → rests"]
+  clip --> split["Split at bar lines,<br/>and at the beat when it starts off the beat"]
+  split --> write["Write values<br/>whole · half · quarter · 8th · 16th, with dots<br/>rests kept on the beat"]
+  write --> marks["Ties across splits and row breaks<br/>beams within a beat · 3 under triplets"]
+  marks --> row(["rhythm row under the tab staff"])
+  classDef out stroke:#7ad,fill:#14202a
+  class row out

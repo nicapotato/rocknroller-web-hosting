@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" role="img" aria-label="Layer stack of one highway frame, drawn bottom to top: lane surface, bar lines, hit bar, fret wires, capo, glass chord frames, sustain ribbons, string wires, gem halos and ghosts, gem bodies, open slabs, then the 2D overlay of fret numbers, chord names and the chord diagram.">
+<rect width="760" height="470" fill="#17171c"/>
+<g font-family="ui-sans-serif,system-ui,sans-serif" font-size="13">
+<text x="20" y="28" fill="#ffde44" font-size="14">One pane, one frame · drawn bottom to top</text>
+<text x="740" y="28" fill="#9aa0a6" font-size="12" text-anchor="end">about one batch per layer, not one call per gem</text>
+
+<g>
+<polygon points="60,64 520,64 500,92 40,92" fill="#2a2f3a" stroke="#7ad"/>
+<text x="290" y="83" fill="#e8eaed" text-anchor="middle">12 · 2D overlay: fret numbers (SDF) · chord names · chord diagram</text>
+<text x="540" y="83" fill="#7ad">screen space</text>
+</g>
+<g fill="#1e2430" stroke="#445">
+<polygon points="60,100 520,100 500,124 40,124"/>
+<polygon points="60,128 520,128 500,152 40,152"/>
+<polygon points="60,156 520,156 500,180 40,180"/>
+<polygon points="60,184 520,184 500,208 40,208"/>
+<polygon points="60,212 520,212 500,236 40,236"/>
+<polygon points="60,240 520,240 500,264 40,264"/>
+<polygon points="60,268 520,268 500,292 40,292"/>
+<polygon points="60,296 520,296 500,320 40,320"/>
+<polygon points="60,324 520,324 500,348 40,348"/>
+<polygon points="60,352 520,352 500,376 40,376"/>
+<polygon points="60,380 520,380 500,404 40,404"/>
+</g>
+<polygon points="60,100 520,100 500,124 40,124" fill="#2a1a1c" stroke="#e53935"/>
+<polygon points="60,184 520,184 500,208 40,208" fill="#2a1a1c" stroke="#e53935"/>
+<g fill="#e8eaed" text-anchor="middle">
+<text x="280" y="117">11 · open-string slabs</text>
+<text x="280" y="145">10 · solid gem bodies</text>
+<text x="280" y="173">9 · gem halos · ghost repeat chords</text>
+<text x="280" y="201">8 · sustain ribbons</text>
+<text x="280" y="229">7 · string wires</text>
+<text x="280" y="257">6 · glass chord frames</text>
+<text x="280" y="285">5 · capo shade · capo bar</text>
+<text x="280" y="313">4 · fret wires</text>
+<text x="280" y="341">3 · hit bar</text>
+<text x="280" y="369">2 · bar lines</text>
+<text x="280" y="397">1 · lane surface</text>
+</g>
+<g font-size="12">
+<text x="540" y="117" fill="#e53935">depth test off</text>
+<text x="540" y="201" fill="#e53935">depth write off</text>
+<text x="540" y="145" fill="#9aa0a6">quads batched</text>
+<text x="540" y="257" fill="#9aa0a6">see-through</text>
+</g>
+<text x="20" y="436" fill="#9aa0a6" font-size="12">Open slabs ignore depth so far bar lines do not flicker against the faded lane. Red layers change GL depth state.</text>
+<text x="20" y="456" fill="#9aa0a6" font-size="12">Four quarter panes repeat this stack four times inside the same 16.7 ms.</text>
+</g>
+</svg>

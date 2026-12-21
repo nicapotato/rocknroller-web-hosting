@@ -1,0 +1,19 @@
+flowchart TD
+  file["song_p.psarc"] --> header["32-byte header · PSAR · zlib · 64 KiB blocks"]
+  header -- "encrypted" --> dec["decrypt the table of contents"]
+  header -- "not encrypted" --> toc
+  dec --> toc["table of contents · one entry per file"]
+  toc --> names["first entry = the list of file names"]
+  names --> sng["charts (.sng)<br/>one per part"]
+  names --> json["part descriptions (.json)<br/>tuning · capo · part name"]
+  names --> audio["audio<br/>.ogg or .wem"]
+  names --> art["album art<br/>(.dds)"]
+  sng --> sngdec["decrypt,<br/>then unpack"]
+  sngdec --> parse["beats · chords · notes<br/>sections · hand positions"]
+  audio --> wem["Ogg if there is one, else<br/>convert the Wwise audio"]
+  parse --> notes["notes for the<br/>highway + TabSheet"]
+  wem --> play["song audio"]
+  classDef red stroke:#e53935,fill:#2a1a1c
+  classDef out stroke:#7ad,fill:#14202a
+  class dec,sngdec red
+  class notes,play,json,art out

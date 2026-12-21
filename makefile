@@ -1,4 +1,4 @@
-.PHONY: serve kill-port help pdf manual
+.PHONY: serve kill-port help pdf manual diagrams
 
 # Port must stay in the S3 bucket CORS AllowedOrigins (http://127.0.0.1:8098,
 # http://localhost:8098) or local dev cannot fetch the game assets.
@@ -21,6 +21,21 @@ kill-port:
 
 serve: ## Local HTTP server (no COOP/COEP headers, same as GitHub Pages; coi-serviceworker supplies them)
 	python3 -m http.server ${PORT} --bind 127.0.0.1
+
+MMDC_VERSION := 12.2.0
+DIAGRAM_SRC := $(wildcard diagrams/*.mmd)
+DIAGRAM_OUT := $(patsubst diagrams/%.mmd,assets/diagrams/%.svg,$(DIAGRAM_SRC))
+
+diagrams: $(DIAGRAM_OUT) ## Render diagrams/*.mmd → assets/diagrams/*.svg (Mermaid CLI via npx, uses local Chrome)
+
+assets/diagrams/%.svg: diagrams/%.mmd diagrams/mermaid.config.json
+	@mkdir -p assets/diagrams
+	@test -n "$(CHROME)" || (echo "Chrome/Chromium not found (set CHROME=...)"; exit 1)
+	PUPPETEER_SKIP_DOWNLOAD=1 PUPPETEER_EXECUTABLE_PATH="$(CHROME)" \
+		npx -y @mermaid-js/mermaid-cli@$(MMDC_VERSION) \
+		-i $< -o $@ -c diagrams/mermaid.config.json -p diagrams/puppeteer.config.json \
+		-b '#17171c' -q
+	python3 tools/svg_intrinsic_size.py $@
 
 manual: ## Rebuild /manual/index.html from About + Features + Stems + Keybinds + Settings
 	python3 tools/build_manual.py

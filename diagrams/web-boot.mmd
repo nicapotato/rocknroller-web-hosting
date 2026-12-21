@@ -1,0 +1,18 @@
+sequenceDiagram
+  participant P as Player page
+  participant S as Service worker
+  participant C as CDN
+  participant I as Browser storage
+  participant E as App (wasm)
+  P->>S: register (first visit)
+  S-->>P: reload once with isolation headers
+  Note over P,S: isolated page: threads may share memory
+  P->>C: fetch the engine
+  C-->>P: engine script and wasm
+  P->>E: mount the saved-state folder
+  E->>I: load saved state
+  I-->>E: database, settings
+  E->>E: start · threads run as Web Workers
+  loop every 30 s · after scans · tab hidden
+    E->>I: save state
+  end

@@ -61,6 +61,22 @@ that up when pages here are deployed.
 
     make serve   # http://127.0.0.1:8098 (port is allow-listed in bucket CORS)
     make pdf     # rebuild /manual/ and print rocknroller-manual.pdf (Chrome headless)
+    make diagrams  # render diagrams/*.mmd → assets/diagrams/*.svg
+
+## Diagrams
+
+Flow and sequence diagrams are Mermaid sources in `diagrams/`, rendered
+ahead of time to SVG in `assets/diagrams/` (committed; the site has no
+build step and loads no Mermaid script). `make diagrams` runs a pinned
+`@mermaid-js/mermaid-cli` through `npx` with your local Chrome, then fixes
+each SVG's width and height so it shows at natural size. Colours and fonts
+live in `diagrams/mermaid.config.json`. Re-run it after editing a `.mmd`,
+then `make pdf`.
+
+The byte maps, fret spacing, frustum, layer stack, time stretch, clock
+graph and long-song window in `assets/diagrams/` are hand-written SVG (no
+`.mmd` source); edit them directly. Pages include either kind as
+`<figure class="hw-fig hw-fig--diagram"><img src="/assets/diagrams/…svg">`.
 
 ## Fonts
 

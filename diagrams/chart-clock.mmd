@@ -1,0 +1,19 @@
+flowchart TD
+  start(["play · resume · seek"]) --> anchor["Anchor<br/>chart time = audio time"]
+  anchor --> frame
+  frame["Each frame<br/>predict: add real time × speed"] --> stallq{{"audio clock stopped<br/>for 0.35 s?"}}
+  stallq -- "no" --> graceq{{"seek pending?"}}
+  graceq -- "yes" --> hold["Seek wait<br/>hold at the target until audio<br/>lands within 120 ms"]
+  graceq -- "no" --> snapq{{"error over 120 ms, frame over 250 ms,<br/>or just after a speed change?"}}
+  snapq -- "yes" --> snap["Snap<br/>jump to the audio time"]
+  snapq -- "no" --> steer["Steer<br/>close the gap over 0.5 s<br/>capped at 8% of speed"]
+  stallq -- "yes" --> stalled["Hold<br/>chart waits · ask the browser to resume"]
+  stalled -- "clock moves again" --> frame
+  stalled -- "still stopped after 2 s" --> paused(["Auto-pause"])
+  hold --> frame
+  snap --> frame
+  steer --> draw["draw highway, TabSheet,<br/>lyrics, seek bar at chart time"]
+  classDef red stroke:#e53935,fill:#2a1a1c
+  classDef out stroke:#7ad,fill:#14202a
+  class stalled,paused red
+  class steer,draw out

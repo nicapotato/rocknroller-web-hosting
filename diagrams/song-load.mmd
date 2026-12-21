@@ -1,0 +1,22 @@
+sequenceDiagram
+  participant M as Main thread (drawing)
+  participant L as Loader
+  participant D as Audio converter
+  participant A as Audio thread
+  M->>L: pick a song · start the loader
+  Note over M: keeps drawing the catalog<br/>and the loading screen
+  L->>L: OPENING PSARC
+  L->>L: READING ARRANGEMENTS
+  L->>L: PARSING CHARTS n/N
+  L->>L: EXTRACTING AUDIO
+  L-->>M: done flag
+  M->>M: collect the notes
+  opt Wwise audio still to convert
+    M->>D: DECODING AUDIO
+    D-->>M: playable audio file
+  end
+  M->>A: open the sound device
+  loop every block of sound
+    A-->>M: the time you are hearing
+  end
+  M->>M: follow the audio clock · draw

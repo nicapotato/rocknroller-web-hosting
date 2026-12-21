@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="300" viewBox="0 0 760 300" role="img" aria-label="A 40-minute song with a 3-minute chart window centred on the playhead; 30-second preload zones at each window edge trigger the window to slide.">
+<rect width="760" height="300" fill="#17171c"/>
+<g font-family="ui-sans-serif,system-ui,sans-serif">
+<text x="20" y="28" fill="#ffde44" font-size="14">Songs over 10 minutes: the highway sees a 3-minute window</text>
+<rect x="40" y="60" width="680" height="34" fill="#14141a" stroke="#444"/>
+<text x="46" y="82" fill="#9aa0a6" font-size="12">compact chart cache · whole song (40 min)</text>
+<text x="40.0" y="112" fill="#666" font-size="10" text-anchor="middle">0 min</text>
+<text x="210.0" y="112" fill="#666" font-size="10" text-anchor="middle">10 min</text>
+<text x="380.0" y="112" fill="#666" font-size="10" text-anchor="middle">20 min</text>
+<text x="550.0" y="112" fill="#666" font-size="10" text-anchor="middle">30 min</text>
+<text x="720.0" y="112" fill="#666" font-size="10" text-anchor="middle">40 min</text>
+<rect x="439.5" y="56" width="51.0" height="42" fill="#1e2430" stroke="#ffde44" stroke-width="2"/>
+<line x1="465.0" y1="48" x2="465.0" y2="104" stroke="#e53935" stroke-width="2"/>
+<path d="M 439.5 98 L 80 150 M 490.5 98 L 680 150" stroke="#555" fill="none"/>
+<rect x="80" y="150" width="600" height="56" fill="#1e2430" stroke="#ffde44" stroke-width="2"/>
+<rect x="80" y="150" width="100.0" height="56" fill="#e53935" opacity="0.22"/>
+<rect x="580.0" y="150" width="100.0" height="56" fill="#e53935" opacity="0.22"/>
+<line x1="380.0" y1="142" x2="380.0" y2="214" stroke="#e53935" stroke-width="2.4"/>
+<text x="380.0" y="136" fill="#e53935" font-size="12" text-anchor="middle">playhead</text>
+<text x="380.0" y="183" fill="#e8eaed" font-size="13" text-anchor="middle">notes loaded for the highway · 180 s</text>
+<text x="130.0" y="226" fill="#e53935" font-size="11" text-anchor="middle">30 s × speed</text>
+<text x="630.0" y="226" fill="#e53935" font-size="11" text-anchor="middle">30 s × speed</text>
+<text x="40" y="258" fill="#9aa0a6" font-size="12">When the playhead enters an edge zone the window re-centres on it and refills from the cache.</text>
+<text x="40" y="278" fill="#9aa0a6" font-size="12">A section loop that fits (loop ± 20 s ≤ 180 s) gets a window of exactly that span, so looping never slides.</text>
+</g></svg>

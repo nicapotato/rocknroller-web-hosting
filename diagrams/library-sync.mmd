@@ -1,0 +1,17 @@
+flowchart TD
+  scan["Finding PSARCs<br/>dlc/ + up to 10 extra folders"] --> each{{"each file: same size and<br/>modified time as last time?"}}
+  each -- "yes · skip it" --> stems["only re-check its stems folder"]
+  each -- "no · new or changed" --> parse["open the PSARC<br/>title · artist · parts · tunings<br/>author · official or custom"]
+  parse --> upsert["save the song"]
+  stems --> cleanup
+  upsert --> cleanup["Removing missing songs<br/>songs whose file is gone"]
+  cleanup --> offq{{"is its folder offline<br/>this session?"}}
+  offq -- "yes" --> keep["keep the song"]
+  offq -- "no" --> del["remove the song"]
+  keep --> load
+  del --> load["Loading catalog<br/>read the finished list"]
+  load --> report(["added · updated · unchanged · removed"])
+  classDef red stroke:#e53935,fill:#2a1a1c
+  classDef out stroke:#7ad,fill:#14202a
+  class parse red
+  class stems,report out

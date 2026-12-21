@@ -1,0 +1,13 @@
+flowchart TD
+  notes["chart notes · tuning · capo<br/>(mutes and harmonics skipped)"] --> pc["pitch of every note<br/>long notes count more"]
+  pc --> hist["tally of the 12 pitches<br/>for the whole chart"]
+  hist --> score["compare with the typical pattern<br/>of each of the 24 keys"]
+  score --> confq{{"enough notes and<br/>a strong match?"}}
+  confq -- "no" --> unsure(["show ?"])
+  confq -- "yes" --> whole(["whole-chart key<br/>E minor (est.)"])
+  pc --> win["same scoring on<br/>8-bar stretches"]
+  win --> wq{{"clearly a different key,<br/>and the next stretch agrees?"}}
+  wq -- "yes" --> change(["key change from that bar<br/>glows on the runway"])
+  wq -- "no" --> keep(["keep the current key"])
+  classDef out stroke:#7ad,fill:#14202a
+  class whole,change out

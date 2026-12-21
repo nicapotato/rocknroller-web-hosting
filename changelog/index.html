@@ -47,11 +47,56 @@
       </p>
 
       <ol class="toc">
+        <li><a href="#0.2.10">0.2.8 – 0.2.10 — Metronome, rhythm bar, CDLC authors</a></li>
         <li><a href="#0.2.7">0.2.2 – 0.2.7 — Stems everywhere, layouts, Linux</a></li>
         <li><a href="#0.2.0">0.2.0 — One library folder</a></li>
         <li><a href="#web-folders">Web player folders</a></li>
         <li><a href="#sync-feedback">Sync and loading feedback</a></li>
       </ol>
+
+      <h2 id="0.2.10">0.2.8 – 0.2.10 — Metronome, rhythm bar, CDLC authors</h2>
+      <ul>
+        <li>
+          <strong>Written rhythm follows engraving rules (0.2.10, next
+          release).</strong> TabSheet now writes whole beats first inside a
+          beat, keeps rests on the beat (no dotted rests of a beat or more,
+          half rests only on an even beat, whole rests only for an empty
+          four-beat bar), and ties notes across row breaks. Sustains end on
+          a grid that gets coarser as the note gets longer. See
+          <a href="/features/#tabsheet-rhythm">how the notation is
+          determined</a>.
+        </li>
+        <li>
+          <strong>Rhythm bar (0.2.10, next release).</strong> A cell setting
+          that replaces 0.2.9’s experimental notation rail: the hit bar’s
+          white core spans the whole neck, stays lit while a note is held,
+          and dims during rests while the strings ease to idle.
+        </li>
+        <li>
+          <strong>CDLC author (0.2.9).</strong> The charter’s name from
+          <code>toolkit.version</code> shows in the library, sorts, and
+          filters with <code>author="…"</code>. Official packs list as
+          Ubisoft.
+        </li>
+        <li>
+          <strong>Gem bloom toggle (0.2.9).</strong> The burst when a gem is
+          played can be turned off, saved per profile.
+        </li>
+        <li>
+          <strong>Metronome (0.2.8).</strong> A click on every beat of the
+          chart, accented on the downbeat, mixed straight into the audio so
+          it stays on the beat at any practice speed. On / off and volume
+          sit in the footer and are remembered. See
+          <a href="/features/#metronome">features</a>.
+        </li>
+        <li>
+          <strong>Key and tempo on the highway (0.2.8).</strong> Highway
+          cells can show the estimated key over the current BPM beside the
+          chord diagram, and TabSheet prints the same facts in its header.
+          See <a href="/features/#tabsheet-meta">time signature, tempo, and
+          key</a>.
+        </li>
+      </ul>
 
       <h2 id="0.2.7">0.2.2 – 0.2.7 — Stems everywhere, layouts, Linux</h2>
       <ul>

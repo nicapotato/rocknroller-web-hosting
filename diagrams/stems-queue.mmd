@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor U as You
+  participant M as Main thread
+  participant T as Stems thread
+  participant W as Separator (own program)
+  participant D as Database
+  U->>M: Add to stems queue · Start stem queue
+  M->>T: queue the song
+  T->>T: take the audio out of the song file
+  T->>W: start Demucs on it
+  loop while it works
+    W-->>T: progress: loading · separating % · writing
+  end
+  W-->>T: done, or an error (a GPU failure pauses the queue)
+  T->>T: all six MP3s there?
+  T-->>M: finished
+  M->>D: save where the six stems are
+  M->>M: mark the song as having stems

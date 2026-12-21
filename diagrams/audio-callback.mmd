@@ -1,0 +1,18 @@
+flowchart TD
+  cb(["sound card asks for a block"]) --> pausedq{{"paused?"}}
+  pausedq -- "yes" --> silence(["write silence"])
+  pausedq -- "no" --> seek["seek waiting?<br/>move to the new position"]
+  seek --> speed["speed change waiting?<br/>adopt the new speed"]
+  speed --> rateq{{"speed = 1.0×?"}}
+  rateq -- "yes" --> copy["copy the song<br/>straight to the output"]
+  rateq -- "no" --> pull["read block × speed of the song"]
+  pull --> stretch["Signalsmith Stretch<br/>fit it into the block, same pitch"]
+  copy --> vol["apply volume"]
+  stretch --> vol
+  vol --> metro["mix in metronome clicks<br/>exactly on their beats"]
+  metro --> pub["report the time you are hearing<br/>minus the stretcher delay"]
+  pub --> done(["hand the block to the sound card"])
+  classDef red stroke:#e53935,fill:#2a1a1c
+  classDef out stroke:#7ad,fill:#14202a
+  class stretch red
+  class pub out

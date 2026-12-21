@@ -1,0 +1,12 @@
+flowchart TD
+  input["tuning=#quot;E Standard | Drop D#quot; stems=#quot;true#quot; zeppelin"] --> split{{"split the text"}}
+  split -- "plain words" --> free["plain text: zeppelin<br/>title, artist, album, year or tuning"]
+  split -- "field=#quot;…#quot;" --> clause["column filters"]
+  clause --> ands["commas = AND"]
+  ands --> ors["bars = OR"]
+  free --> sql
+  ors --> sql["one database query<br/>over the saved song details"]
+  sql --> extra["+ playlist filter + sort order"]
+  extra --> ids(["matching songs → catalog list"])
+  classDef out stroke:#7ad,fill:#14202a
+  class ids out

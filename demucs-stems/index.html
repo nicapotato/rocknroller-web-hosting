@@ -65,16 +65,16 @@
         <a href="/assets/promo/stems.jpg">
           <img
             src="/assets/promo/stems.jpg"
-            alt="Stems queue screen: one song separating on the GPU at 33 percent, another queued, with output folder and MP3 bitrate settings below"
+            alt="Stems queue screen: empty queue with output folder, MP3 bitrate and batch size settings below"
             width="1728"
-            height="1008"
+            height="1039"
             loading="lazy"
           />
         </a>
         <figcaption>
-          <strong>Stems queue.</strong> One song separating on the GPU, the
-          next one waiting. Settings for the output folder, MP3 bitrate and
-          batch size sit underneath.
+          <strong>Stems queue.</strong> Right-click songs in the library and
+          choose <strong>Add to stems queue</strong>. Settings for the
+          output folder, MP3 bitrate and batch size sit underneath.
         </figcaption>
       </figure>
 
@@ -120,6 +120,7 @@
       <ol class="toc">
         <li><a href="#built-in">Built-in separation</a></li>
         <li><a href="#workflow">Stemming workflow</a></li>
+        <li><a href="#worker">What happens to a queued song</a></li>
         <li><a href="#layout">How they link to PSARCs</a></li>
         <li><a href="#mixer">Mixer in Rock N Roller</a></li>
         <li><a href="#search">Find songs that have stems</a></li>
@@ -192,9 +193,10 @@
         </li>
         <li>
           <strong>Device</strong> (Windows and Linux): GPU or CPU. If the GPU
-          fails, that song stops with an error; switch to CPU and press
-          <strong>Start stem queue</strong> again. CPU is slower but always
-          works.
+          fails, that song stops with an error and the queue pauses, since
+          every song after it would fail the same way; switch to CPU and
+          press <strong>Start stem queue</strong> again. CPU is slower but
+          always works.
         </li>
         <li>
           <strong>MP3 bitrate</strong>: 128, 192 (default), 256 or 320&nbsp;kbps.
@@ -240,6 +242,41 @@
         </li>
       </ol>
 
+      <h2 id="worker">What happens to a queued song</h2>
+      <p class="goal">
+        <strong>Goal:</strong> splitting a song is heavy work. It should
+        never freeze or crash the player, and you should always see how
+        far along it is.
+      </p>
+      <p>
+        For each queued song, a background thread takes the audio out of
+        the song file and hands it to a <strong>separate program</strong>
+        that runs Demucs. Because it is a separate program, a crash or a
+        cancel cannot take the player down with it.
+      </p>
+      <p>
+        The separator reports its progress as it goes, and the queue shows
+        it: loading the model, separating (with a progress bar), then
+        writing each stem. <strong>Cancel</strong> stops it at once. A GPU
+        failure pauses the queue, as described under
+        <a href="#built-in">Device</a>.
+      </p>
+      <p>
+        When a song finishes, the app checks that all six MP3s exist,
+        records where they are, and marks the song as having stems. That
+        is why the catalog updates without a sync.
+      </p>
+      <figure class="hw-fig hw-fig--diagram">
+        <img
+          src="/assets/diagrams/stems-queue.svg"
+          alt="Sequence diagram: you add songs to the stems queue. A background thread takes the audio out of the song file, starts the separator as its own program, and reads its progress. When it is done the thread checks the six MP3 files; the app saves where they are and marks the song as having stems."
+          loading="lazy"
+        />
+        <figcaption>
+          One song through the stems queue.
+        </figcaption>
+      </figure>
+
       <h2 id="layout">How they link to PSARCs</h2>
       <p>
         Rock N Roller takes the PSARC filename without <code>.psarc</code>,
@@ -267,6 +304,15 @@
         under one mixer that shares the same time-stretch path as normal audio,
         so practice speed still holds pitch. Long songs stream stems with seek
         points instead of loading them whole.
+      </p>
+      <p>
+        Inside, all six stems are read in step and added together
+        according to their faders. That one mix is then treated exactly
+        like an ordinary song: the same speed control, the same metronome,
+        the same chart clock. A muted stem keeps playing silently, so it
+        is in the right place when you bring it back. Seeks and loop jumps
+        move all six together, so they never drift apart. Stem playback
+        goes up to 3.0× speed.
       </p>
       <p>
         Mixer controls:

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="380" viewBox="0 0 760 380" role="img" aria-label="Byte map of an SNG chart file: a 24-byte header with magic and AES counter, encrypted payload, then an inflated payload made of sections in a fixed order">
+<rect width="760" height="380" fill="#17171c"/>
+<g font-family="ui-sans-serif,system-ui,sans-serif">
+<text x="20" y="30" fill="#ffde44" font-size="14">SNG file · little-endian</text>
+<g font-size="11" text-anchor="middle">
+<rect x="20" y="44" width="80" height="54" fill="#1e2430" stroke="#ffde44"/>
+<text x="60" y="66" fill="#ffde44" font-size="13">0x4A</text><text x="60" y="84" fill="#9aa0a6">magic</text>
+<rect x="100" y="44" width="80" height="54" fill="#14141a" stroke="#444"/>
+<text x="140" y="66" fill="#9aa0a6">flags</text><text x="140" y="84" fill="#666">not read</text>
+<rect x="180" y="44" width="200" height="54" fill="#1e2430" stroke="#445"/>
+<text x="280" y="66" fill="#e8eaed">AES counter (IV)</text><text x="280" y="84" fill="#9aa0a6">16 bytes</text>
+<rect x="380" y="44" width="360" height="54" fill="#2a1a1c" stroke="#e53935"/>
+<text x="560" y="66" fill="#e53935" font-size="13">encrypted payload</text><text x="560" y="84" fill="#e8eaed">AES-256-CTR · PC key or Mac key</text>
+</g>
+<g fill="#666" font-size="10"><text x="22" y="112">0</text><text x="102" y="112">4</text><text x="182" y="112">8</text><text x="382" y="112">24</text><text x="740" y="112" text-anchor="end">end</text></g>
+
+<path d="M 560 118 L 560 140" stroke="#e53935" stroke-width="1.4"/>
+<path d="M 554 134 L 560 142 L 566 134" fill="none" stroke="#e53935" stroke-width="1.4"/>
+<text x="572" y="136" fill="#9aa0a6" font-size="11">decrypt</text>
+
+<g font-size="11" text-anchor="middle">
+<rect x="380" y="146" width="90" height="46" fill="#1e2430" stroke="#445"/>
+<text x="425" y="166" fill="#e8eaed">u32 size</text><text x="425" y="182" fill="#9aa0a6">inflated</text>
+<rect x="470" y="146" width="270" height="46" fill="#1e2430" stroke="#ffde44"/>
+<text x="605" y="166" fill="#ffde44">zlib stream · 78 DA …</text><text x="605" y="182" fill="#9aa0a6">inflate</text>
+</g>
+<text x="370" y="174" fill="#9aa0a6" font-size="11" text-anchor="end">wrong key? retry with the other one</text>
+
+<text x="20" y="226" fill="#ffde44" font-size="14">Inflated chart · sections in a fixed order</text>
+<g font-size="11" text-anchor="middle">
+<rect x="20" y="240" width="62" height="34" fill="#1e2430" stroke="#ffde44"/><text x="51" y="261" fill="#e8eaed">beats</text>
+<rect x="86" y="240" width="66" height="34" fill="#14141a" stroke="#444"/><text x="119" y="261" fill="#9aa0a6">phrases</text>
+<rect x="156" y="240" width="72" height="34" fill="#1e2430" stroke="#ffde44"/><text x="192" y="261" fill="#e8eaed">chords</text>
+<rect x="232" y="240" width="88" height="34" fill="#1e2430" stroke="#ffde44"/><text x="276" y="261" fill="#e8eaed">chord notes</text>
+<rect x="324" y="240" width="62" height="34" fill="#1e2430" stroke="#ffde44"/><text x="355" y="261" fill="#e8eaed">vocals</text>
+<rect x="390" y="240" width="72" height="34" fill="#14141a" stroke="#444"/><text x="426" y="261" fill="#9aa0a6">symbols</text>
+<rect x="466" y="240" width="134" height="34" fill="#14141a" stroke="#444"/><text x="533" y="261" fill="#9aa0a6">phrase iterations…</text>
+<rect x="604" y="240" width="136" height="34" fill="#14141a" stroke="#444"/><text x="672" y="261" fill="#9aa0a6">actions · events · tones</text>
+<rect x="20" y="280" width="72" height="34" fill="#1e2430" stroke="#ffde44"/><text x="56" y="301" fill="#e8eaed">sections</text>
+<rect x="96" y="280" width="400" height="34" fill="#1e2430" stroke="#ffde44"/><text x="296" y="301" fill="#e8eaed">arrangements · one per difficulty: anchors, notes, …</text>
+<rect x="500" y="280" width="240" height="34" fill="#1e2430" stroke="#445"/><text x="620" y="301" fill="#e8eaed">metadata · max difficulty</text>
+</g>
+<rect x="20" y="334" width="14" height="14" fill="#1e2430" stroke="#ffde44"/><text x="42" y="346" fill="#9aa0a6" font-size="12">kept for the highway and TabSheet</text>
+<rect x="290" y="334" width="14" height="14" fill="#14141a" stroke="#444"/><text x="312" y="346" fill="#9aa0a6" font-size="12">skipped</text>
+<text x="20" y="370" fill="#9aa0a6" font-size="12">Each note row is 63 bytes plus up to 32 bend points of 12 bytes. Playback merges every difficulty up to the max.</text>
+</g>
+</svg>

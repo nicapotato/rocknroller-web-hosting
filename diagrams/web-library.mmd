@@ -1,0 +1,18 @@
+sequenceDiagram
+  actor U as You
+  participant B as Browser main thread
+  participant I as Browser storage
+  participant F as App memory
+  participant W as Song loader
+  U->>B: choose a folder (read-only)
+  B->>I: remember the folder
+  B->>F: copy file names, sizes and dates only
+  Note over B,F: the library scan reads only these: no song contents
+  U->>W: pick a song
+  W->>B: this song file, please
+  Note over W: waits
+  B->>B: read the file from your disk
+  B->>F: copy into a 512 MiB cache
+  B-->>W: ready
+  W->>F: open and unpack the song
+  Note over B,W: disk to page memory only, nothing is uploaded
