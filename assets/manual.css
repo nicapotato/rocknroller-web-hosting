@@ -31,6 +31,7 @@
   html,
   body {
     background: #fff !important;
+    background-image: none !important;
     color: #121212;
   }
 
@@ -56,6 +57,8 @@
     max-width: none;
     margin: 0;
     padding: 0 3px 0 0;
+    min-height: 0;
+    background: transparent;
   }
 
   .page__logo {
