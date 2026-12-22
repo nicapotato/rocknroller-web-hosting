@@ -1,0 +1,12 @@
+erDiagram
+  meta ||--o| profiles : "active profile"
+  profiles ||--o{ playlists : owns
+  profiles ||--o{ play_events : records
+  profiles ||--o{ profile_cell_settings : "per layout cell"
+  profiles ||--|| profile_backdrop_settings : "album-art backdrop"
+  profiles ||--o{ profile_layout_splits : "split positions"
+  songs ||--o{ song_instruments : "parts and tunings"
+  songs ||--o{ song_stems : "six MP3 paths"
+  songs ||--o{ playlist_songs : listed
+  playlists ||--o{ playlist_songs : contains
+  songs ||--o{ play_events : played

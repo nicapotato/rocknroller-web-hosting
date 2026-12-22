@@ -48,6 +48,14 @@
     "nodeSpacing": 40,
     "rankSpacing": 46
   },
+  "er": {
+    "layoutDirection": "TB",
+    "minEntityWidth": 120,
+    "entityPadding": 12,
+    "stroke": "#9aa0a6",
+    "fill": "#1e2430",
+    "fontSize": 14
+  },
   "sequence": {
     "mirrorActors": false,
     "messageAlign": "center",

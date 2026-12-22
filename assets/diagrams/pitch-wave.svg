@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="392" viewBox="0 0 760 392" role="img" aria-label="A sound wave at normal speed, then the same wave slowed down so the peaks sit farther apart and the pitch drops, then sped up so the peaks sit closer and the pitch rises. Rock N Roller keeps the original spacing, so the pitch stays put.">
+<rect width="760" height="392" fill="#17171c"/>
+<g font-family="ui-sans-serif,system-ui,sans-serif">
+  <text x="20" y="24" fill="#ffde44" font-size="14">Pitch is how often the wave repeats</text>
+  <text x="20" y="44" fill="#9aa0a6" font-size="12">Each hump is one cycle of the sound. Closer humps = higher note. Farther humps = lower note.</text>
+
+  <text x="20" y="78" fill="#e8eaed" font-size="13">1.0×  original</text>
+  <text x="620" y="78" fill="#9aa0a6" font-size="12">A stays A</text>
+  <line x1="140" y1="108" x2="740" y2="108" stroke="#444"/>
+  <path d="M140,108 C155,78 170,78 185,108 C200,138 215,138 230,108 C245,78 260,78 275,108 C290,138 305,138 320,108 C335,78 350,78 365,108 C380,138 395,138 410,108 C425,78 440,78 455,108 C470,138 485,138 500,108 C515,78 530,78 545,108 C560,138 575,138 590,108 C605,78 620,78 635,108 C650,138 665,138 680,108 C695,78 710,78 725,108" fill="none" stroke="#7ad" stroke-width="2"/>
+
+  <text x="20" y="158" fill="#e8eaed" font-size="13">0.5×  slowed the simple way</text>
+  <text x="560" y="158" fill="#e53935" font-size="12">waves farther apart → pitch drops</text>
+  <line x1="140" y1="188" x2="740" y2="188" stroke="#444"/>
+  <path d="M140,188 C170,148 200,148 230,188 C260,228 290,228 320,188 C350,148 380,148 410,188 C440,228 470,228 500,188 C530,148 560,148 590,188 C620,228 650,228 680,188 C710,148 725,148 740,188" fill="none" stroke="#e53935" stroke-width="2"/>
+
+  <text x="20" y="238" fill="#e8eaed" font-size="13">2.0×  sped up the simple way</text>
+  <text x="548" y="238" fill="#e53935" font-size="12">waves closer together → pitch rises</text>
+  <line x1="140" y1="268" x2="740" y2="268" stroke="#444"/>
+  <path d="M140,268 C148,246 156,246 164,268 C172,290 180,290 188,268 C196,246 204,246 212,268 C220,290 228,290 236,268 C244,246 252,246 260,268 C268,290 276,290 284,268 C292,246 300,246 308,268 C316,290 324,290 332,268 C340,246 348,246 356,268 C364,290 372,290 380,268 C388,246 396,246 404,268 C412,290 420,290 428,268 C436,246 444,246 452,268 C460,290 468,290 476,268 C484,246 492,246 500,268 C508,290 516,290 524,268 C532,246 540,246 548,268 C556,290 564,290 572,268 C580,246 588,246 596,268 C604,290 612,290 620,268 C628,246 636,246 644,268 C652,290 660,290 668,268 C676,246 684,246 692,268 C700,290 708,290 716,268 C724,246 732,246 740,268" fill="none" stroke="#e53935" stroke-width="2"/>
+
+  <text x="20" y="318" fill="#e8eaed" font-size="13">0.5×  Rock N Roller</text>
+  <text x="500" y="318" fill="#7ad" font-size="12">same spacing as 1.0× → pitch stays</text>
+  <line x1="140" y1="348" x2="740" y2="348" stroke="#444"/>
+  <path d="M140,348 C155,318 170,318 185,348 C200,378 215,378 230,348 C245,318 260,318 275,348 C290,378 305,378 320,348 C335,318 350,318 365,348 C380,378 395,378 410,348 C425,318 440,318 455,348 C470,378 485,378 500,348 C515,318 530,318 545,348 C560,378 575,378 590,348 C605,318 620,318 635,348 C650,378 665,378 680,348 C695,318 710,318 725,348" fill="none" stroke="#7ad" stroke-width="2"/>
+  <text x="20" y="384" fill="#9aa0a6" font-size="12">The lick lasts longer, but the wave still repeats at the original rate, so the guitar stays in the same key.</text>
+</g>
+</svg>

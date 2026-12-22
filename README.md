@@ -73,10 +73,13 @@ each SVG's width and height so it shows at natural size. Colours and fonts
 live in `diagrams/mermaid.config.json`. Re-run it after editing a `.mmd`,
 then `make pdf`.
 
-The byte maps, fret spacing, frustum, layer stack, time stretch, clock
-graph and long-song window in `assets/diagrams/` are hand-written SVG (no
-`.mmd` source); edit them directly. Pages include either kind as
+The byte maps, fret spacing, frustum, layer stack, pitch wave, time
+stretch, clock graph and long-song window in `assets/diagrams/` are
+hand-written SVG (no `.mmd` source); edit them directly. Pages include
+either kind as
 `<figure class="hw-fig hw-fig--diagram"><img src="/assets/diagrams/…svg">`.
+`web-boot` and `web-library` stay in the diagram folder but are no longer
+shown on the Features page.
 
 ## Fonts
 

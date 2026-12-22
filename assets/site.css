@@ -369,6 +369,12 @@ pre.codeblock code {
   box-shadow: none;
 }
 
+pre.codeblock.ascii-tree {
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: pre;
+}
+
 kbd {
   display: inline-block;
   min-width: 1.6em;

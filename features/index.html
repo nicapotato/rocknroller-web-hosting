@@ -44,14 +44,25 @@
 
       <ol class="toc">
         <li><a href="#goals">Software goals</a></li>
-        <li><a href="#stack">Stack &amp; platforms</a></li>
+        <li>
+          <a href="#stack">Stack &amp; platforms</a>
+          <ol>
+            <li><a href="#code-layout">How the code is split up</a></li>
+            <li><a href="#vendored">Vendored libraries</a></li>
+          </ol>
+        </li>
         <li>
           <a href="#library">Library that stays on your disk (0.2.0)</a>
           <ol>
             <li><a href="#library-sync">Batch sync, step by step</a></li>
           </ol>
         </li>
-        <li><a href="#sqlite">Saved state (SQLite on disk)</a></li>
+        <li>
+          <a href="#sqlite">Saved state (SQLite on disk)</a>
+          <ol>
+            <li><a href="#database">Database layout</a></li>
+          </ol>
+        </li>
         <li><a href="#search">Catalog search &amp; query language</a></li>
         <li><a href="#catalog-extras">Album art, previews, and the queue</a></li>
         <li><a href="#web-files">Browser library access</a></li>
@@ -64,7 +75,7 @@
         <li><a href="#speed">Practice speed without pitch shift</a></li>
         <li><a href="#loop">Section loop</a></li>
         <li><a href="#metronome">Metronome</a></li>
-        <li><a href="/demucs-stems/">Stems &amp; Demucs</a></li>
+        <li><a href="#stems">Stems &amp; Demucs</a></li>
         <li><a href="#lefty">Left-handed &amp; string order</a></li>
         <li><a href="#arrangements">Lead, rhythm, bass, combo</a></li>
         <li><a href="#long-songs">Long songs without blowing RAM</a></li>
@@ -74,6 +85,7 @@
             <li><a href="#highway-world">Neck layout and fret spacing</a></li>
             <li><a href="#highway-trig">Camera: shift the lens, do not tilt</a></li>
             <li><a href="#highway-draw">What a frame draws</a></li>
+            <li><a href="#performance">Where the CPU spends its time</a></li>
             <li><a href="#highway-bars">Bar lines (measure starts)</a></li>
             <li><a href="#highway-psarc">Inside a song file (PSARC / SNG)</a></li>
             <li><a href="#highway-threads">Loading a song: three threads</a></li>
@@ -133,6 +145,7 @@
           <strong>Smooth with the whole band on screen.</strong> The target
           is 60 frames a second with four parts showing, not just one.
           (<a href="#highway-draw">What a frame draws</a>,
+          <a href="#performance">where the CPU spends its time</a>,
           <a href="#measured">how it is measured</a>)
         </li>
         <li>
@@ -176,6 +189,126 @@
         for changing speed without changing pitch. The interface is drawn
         by the app itself; there is no separate UI toolkit.
       </p>
+
+      <h3 id="code-layout">How the code is split up</h3>
+      <p>
+        Two neighbouring projects build one app. The GUI owns the window,
+        catalog, playback and drawing. The PSARC reader opens Rocksmith
+        archives and charts. Vendored libraries sit beside them.
+      </p>
+      <pre class="codeblock ascii-tree"><code>rocknroller/
+├── rocknroller-gui/          the player you launch
+│   ├── src/
+│   │   ├── app/              startup, modes, CLI
+│   │   ├── catalog/          library screens, search, scan UI
+│   │   ├── library/          folder layout, PSARC load, stems paths
+│   │   ├── chart/            notes, beats, layout, TabSheet rhythm
+│   │   ├── play/             song session, footer, queue, cells
+│   │   ├── render/           3D highway, TabSheet, lyrics, album art
+│   │   ├── audio/            playback, mixer, stretch, metronome
+│   │   ├── stems/            Demucs queue and worker process
+│   │   ├── storage/          SQLite, paths, album-art cache
+│   │   ├── ui/               theme, layout chrome, UI sounds
+│   │   ├── record/           promo capture
+│   │   ├── util/             strings, stems names, perf logs
+│   │   └── platform/         threads, time, web shims
+│   ├── external/             raylib, SQLite, Stretch, dialogs, SHA-256
+│   └── resources/            fonts, shaders, sprites
+└── rocksmith-psarc/          archive + chart reader
+    ├── src/                  PSARC, SNG, AES, WEM extract
+    ├── external/vgmstream/   Wwise .wem decode
+    └── third_party/tiny-aes/ AES for encrypted archives</code></pre>
+
+      <h3 id="vendored">Vendored libraries</h3>
+      <p>
+        These copies ship with the source so every platform builds the
+        same versions. System zlib is used for PSARC inflate.
+      </p>
+      <table class="specs">
+        <thead>
+          <tr>
+            <th>Library</th>
+            <th>Version</th>
+            <th>What it is for</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="https://www.raylib.com" rel="noopener">raylib</a></td>
+            <td>6.0</td>
+            <td>Window, input, OpenGL drawing, audio device</td>
+          </tr>
+          <tr>
+            <td>SQLite amalgamation</td>
+            <td>3.47.2</td>
+            <td>Catalog, profiles, playlists and settings in one file</td>
+          </tr>
+          <tr>
+            <td>
+              <a href="https://signalsmith-audio.co.uk/code/stretch/" rel="noopener">Signalsmith Stretch</a>
+            </td>
+            <td>1.3.2</td>
+            <td>Practice speed without changing pitch</td>
+          </tr>
+          <tr>
+            <td>Signalsmith Linear</td>
+            <td>header-only, vendored</td>
+            <td>FFT helpers used by Stretch</td>
+          </tr>
+          <tr>
+            <td>vgmstream</td>
+            <td>r2083</td>
+            <td>Decode Rocksmith Wwise <code>.wem</code> audio</td>
+          </tr>
+          <tr>
+            <td>libogg</td>
+            <td>platform copy</td>
+            <td>
+              Ogg container for Vorbis and vgmstream. Apple builds a static
+              Xiph copy; Windows uses vcpkg; Linux the distro package; web
+              the Emscripten port
+            </td>
+          </tr>
+          <tr>
+            <td>libvorbis</td>
+            <td>platform copy</td>
+            <td>
+              Ogg Vorbis decode for song audio. Same platform split as
+              libogg
+            </td>
+          </tr>
+          <tr>
+            <td>tinyfiledialogs</td>
+            <td>3.21.3</td>
+            <td>Native folder and file pickers on desktop</td>
+          </tr>
+          <tr>
+            <td>SHA-256 (Brad Conte)</td>
+            <td>public-domain C</td>
+            <td>File hashes for the scan cache, without OpenSSL</td>
+          </tr>
+          <tr>
+            <td>tiny-AES-c</td>
+            <td>AES-256 ECB primitive</td>
+            <td>Decrypt official PSARC indexes and SNG charts</td>
+          </tr>
+          <tr>
+            <td>zlib</td>
+            <td>system / toolchain</td>
+            <td>Inflate compressed PSARC blocks</td>
+          </tr>
+          <tr>
+            <td>Demucs MLX worker</td>
+            <td>v0.4.1</td>
+            <td>Apple Silicon stem separation (stems builds)</td>
+          </tr>
+          <tr>
+            <td>Demucs ONNX worker</td>
+            <td>v0.1.5</td>
+            <td>Intel Mac, Windows and Linux stem separation</td>
+          </tr>
+        </tbody>
+      </table>
 
       <h2 id="library">Library that stays on your disk</h2>
       <p class="goal">
@@ -399,6 +532,83 @@
         in the DB. Reset in Settings wipes this state, not your media files.
       </p>
 
+      <h3 id="database">Database layout</h3>
+      <p class="goal">
+        <strong>Goal:</strong> see how songs, stems, profiles and playlists
+        sit in that one file, without opening a song archive to search.
+      </p>
+      <p>
+        Schema version <strong>23</strong>. The PSARC and the six stem MP3s
+        stay on disk. The database only stores names, paths, sizes, dates
+        and the settings you chose.
+      </p>
+      <figure class="hw-fig hw-fig--diagram">
+        <img
+          src="/assets/diagrams/db-er.svg"
+          alt="Entity-relationship diagram of rocknroller.db: meta points at the active profile; a profile owns playlists, play events, per-cell settings, backdrop settings and layout splits; a song has instruments, stem paths, playlist rows and play events."
+          loading="lazy"
+        />
+        <figcaption>
+          How the tables relate. Folder-path tables
+          <code>library_roots</code> and <code>stems_roots</code> stand
+          beside this graph: up to ten extra song folders and ten extra
+          stems folders.
+        </figcaption>
+      </figure>
+      <table class="specs">
+        <thead>
+          <tr>
+            <th>Table</th>
+            <th>What one row is</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>meta</code></td>
+            <td>
+              One row of app-wide settings: library folder, active profile,
+              autoplay, metronome, last song
+            </td>
+          </tr>
+          <tr>
+            <td><code>songs</code></td>
+            <td>
+              One scanned PSARC: path, size, date, title, artist, album,
+              tunings, length, capo, author
+            </td>
+          </tr>
+          <tr>
+            <td><code>song_instruments</code></td>
+            <td>Which parts that song has, with per-part tuning</td>
+          </tr>
+          <tr>
+            <td><code>song_stems</code></td>
+            <td>
+              Paths of the six stem MP3s, when all six exist on disk
+            </td>
+          </tr>
+          <tr>
+            <td><code>profiles</code></td>
+            <td>A named player: volume, practice speed, totals</td>
+          </tr>
+          <tr>
+            <td><code>profile_cell_settings</code></td>
+            <td>
+              Zoom, left-handed, invert, lyrics and TabSheet options for
+              one cell of one layout
+            </td>
+          </tr>
+          <tr>
+            <td><code>playlists</code> / <code>playlist_songs</code></td>
+            <td>Named lists and the songs in order</td>
+          </tr>
+          <tr>
+            <td><code>play_events</code></td>
+            <td>What a profile played, and for how long</td>
+          </tr>
+        </tbody>
+      </table>
+
       <h2 id="search">Catalog search &amp; query language</h2>
       <p class="goal">
         <strong>Goal:</strong> find the song you want in a large library
@@ -590,20 +800,9 @@
       <p>
         Files go from your disk into the page’s memory and nowhere else.
         Folder access is a Chromium feature, which is why the web player
-        needs Chrome or Edge.
+        needs Chrome or Edge. Only the browser’s main thread may read a
+        granted file, so the song loader waits while that copy happens.
       </p>
-      <figure class="hw-fig hw-fig--diagram">
-        <img
-          src="/assets/diagrams/web-library.svg"
-          alt="Sequence diagram: you grant a folder, the browser remembers it and the app copies only file names, sizes and dates, which is all the library scan reads. When a song opens, the song loader waits while the browser's main thread copies the real file into a cache, then the loader reads it."
-          loading="lazy"
-        />
-        <figcaption>
-          From granting a folder to playing a song. Only the browser’s main
-          thread may read a granted file, so the song loader waits while it
-          copies the bytes.
-        </figcaption>
-      </figure>
 
       <h3 id="web-blocked-folders">Folders Chrome cannot open</h3>
       <p>
@@ -650,18 +849,9 @@
         GitHub Pages cannot send, so a small service worker adds them on
         the player pages. The cost is one automatic reload on your first
         visit. Docs pages are left alone so embedded YouTube still works.
+        The engine (about 4&nbsp;MB) then comes from a CDN; the site itself
+        stays a thin shell.
       </p>
-      <figure class="hw-fig hw-fig--diagram">
-        <img
-          src="/assets/diagrams/web-boot.svg"
-          alt="Sequence diagram of a first visit to the player: the service worker registers and the page reloads once with isolation headers; the engine is fetched from the CDN; saved state is loaded from browser storage before the app starts; state is saved back every 30 seconds, after scans and when the tab is hidden."
-          loading="lazy"
-        />
-        <figcaption>
-          Starting the web player. The engine (about 4&nbsp;MB) comes from
-          a CDN; the site itself stays a thin shell.
-        </figcaption>
-      </figure>
       <h3 id="web-persist">Saving state on the web</h3>
       <p class="goal">
         <strong>Goal:</strong> playlists, settings and the library scan
@@ -688,11 +878,26 @@
       </p>
       <p>
         Play a recording at half speed the simple way and every note drops
-        an octave: the guitar sounds like a bass. Pitch is how fast the
-        sound wave repeats, and slowing the playback slows the wave too.
+        an octave: the guitar sounds like a bass. A note’s
+        <strong>pitch</strong> is how often its sound wave repeats each
+        second. Slow the recording down and those waves sit farther apart,
+        so they repeat less often and the note sounds lower. Speed the
+        recording up and the waves pack closer, so the note sounds higher.
         Practice speed runs from <strong>0.3× to 3.0×</strong> with the
         pitch held still. The lick lasts longer or shorter, but A stays A.
       </p>
+      <figure class="hw-fig hw-fig--diagram">
+        <img
+          src="/assets/diagrams/pitch-wave.svg"
+          alt="Four rows of a sound wave. At 1.0x the peaks have a normal spacing. Slowed the simple way, the peaks sit farther apart and the pitch drops. Sped up the simple way, the peaks sit closer and the pitch rises. Rock N Roller at 0.5x keeps the original peak spacing, so the pitch stays."
+          loading="lazy"
+        />
+        <figcaption>
+          Slowing or speeding a recording the simple way stretches or
+          squashes the wave, and that is what moves the pitch. Rock N
+          Roller keeps the original wave spacing.
+        </figcaption>
+      </figure>
       <p>
         The work is done by
         <a href="https://signalsmith-audio.co.uk/code/stretch/" rel="noopener"
@@ -717,21 +922,24 @@
       <p>
         How does stretching keep the pitch? The song is cut into short
         overlapping slices, about 100&nbsp;ms long and 40&nbsp;ms apart.
-        The pitches inside each slice are kept; only the spacing of the
-        slices changes. Slowing down takes slices closer together in the
-        song than they are played back. Speeding up takes them further
-        apart.
+        Each slice still holds the same notes it had in the recording.
+        Slowing down takes those slices closer together in the song, then
+        plays them at the usual spacing, so the song lasts longer. Speeding
+        up takes slices farther apart in the song and still plays them at
+        the usual spacing, so the song finishes sooner. The wave inside
+        each slice is not stretched, so the pitch does not move.
       </p>
       <figure class="hw-fig hw-fig--diagram">
         <img
           src="/assets/diagrams/time-stretch.svg"
-          alt="Two rows of overlapping slices of the song, at 0.5x and 2x speed, each mapped to evenly spaced slices of the output. At 0.5x the song slices are packed closer than the output slices; at 2x they are spread twice as far apart."
+          alt="Time stretch diagram. Blue and red humps are neighbouring overlapping slices, coloured only so you can tell them apart. At 0.5x the song slices sit closer together while the output spacing stays the same. At 2x the song slices sit farther apart. Each slice keeps its own pitch."
           loading="lazy"
         />
         <figcaption>
-          The output spacing is fixed. Speed only changes how far apart the
-          slices sit in the song. Each slice keeps its own frequencies, so
-          the pitch does not move.
+          Blue and red are neighbouring slices, not two different kinds of
+          sound. The colours only make the overlap easy to see. Output
+          spacing stays fixed; speed only changes how far apart the slices
+          sit in the song.
         </figcaption>
       </figure>
       <p>
@@ -773,7 +981,10 @@
         <strong>METRONOME</strong> popout with an on/off toggle and a
         volume slider. Both are remembered between sessions. It clicks on
         the chart’s own beats, so it follows tempo changes and odd-length
-        bars. The first beat of each bar is a higher click.
+        bars. Ordinary beats use a <strong>beat click</strong>; the first
+        beat of each bar uses a higher, louder <strong>bar click</strong>,
+        so you can hear where the bar starts without looking away from
+        the frets.
       </p>
       <p>
         A separate click sound on a timer would drift away from the song.
@@ -788,12 +999,31 @@
         yourself, or solo it to hear what it is doing.
       </p>
       <p>
-        Stem mode plays a song as six separate tracks (drums, bass, guitar,
-        piano, vocals, other), each with its own fader. The desktop
+        A stem is one instrument separated from the recording. Stem mode
+        plays a song as six separate tracks (drums, bass, guitar, piano,
+        vocals, other), each with its own fader, so you can mute the
+        original guitar and play that part yourself. The desktop
         <strong>stems</strong> builds can split any song in your library
-        themselves, using Meta’s Demucs model on your own machine. Setup,
-        which hardware each platform uses, the folder layout and the mixer
-        are on the <a href="/demucs-stems/">stems page</a>.
+        themselves, using Meta’s Demucs model on your own machine.
+      </p>
+      <p>
+        On disk a finished song is just a folder of audio files, named
+        after the PSARC:
+      </p>
+      <pre class="codeblock"><code>stems/Eagles_Hotel-California_v1_1_p/
+  drums.mp3
+  bass.mp3
+  guitar.mp3
+  vocals.mp3
+  piano.mp3
+  other.mp3</code></pre>
+      <p>
+        Rock N Roller looks for that folder, and only then records in
+        <code>rocknroller.db</code> that the song has stems and where the
+        six files are. Search, the catalog <strong>s</strong> mark and the
+        mixer all read that saved metadata; they do not open the MP3s
+        until you play. Setup, hardware and the mixer are on the
+        <a href="/demucs-stems/">stems page</a>.
       </p>
 
       <h2 id="lefty">Left-handed &amp; string order</h2>
@@ -1177,6 +1407,152 @@
         text drawing on top. That is the hardest case, so it is the one
         the 60&nbsp;FPS target and the
         <a href="#measured">benchmark</a> are aimed at.
+      </p>
+
+      <h3 id="performance">Where the CPU spends its time</h3>
+      <p class="goal">
+        <strong>Goal:</strong> show which thread is busy while a song
+        plays, so “smooth” is a measured split of the work.
+      </p>
+      <p>
+        These numbers are from a <strong>Mac with Apple M3 Max</strong>,
+        release build, 22&nbsp;December&nbsp;2026, window
+        1728×1007, 60&nbsp;FPS target on a 120&nbsp;Hz display. Other
+        machines will differ; the shape of the split is the useful part.
+      </p>
+      <p>
+        While a song plays, the <strong>screen thread</strong> is the one
+        that does real work. Most of each 16.7&nbsp;ms frame it is waiting
+        for the next refresh. The work it does is mostly drawing: finding
+        the visible notes, then handing batched layers to the graphics
+        card. More 3D highways means more of that draw work. The
+        <strong>audio thread</strong> wakes when the sound card asks for
+        the next block, fills it, and sleeps again. Loader, library-scan
+        and album-art threads sit idle until a song is opened, a scan
+        runs, or a cover is needed.
+      </p>
+      <table class="specs">
+        <thead>
+          <tr>
+            <th>Layout</th>
+            <th>Song</th>
+            <th>FPS</th>
+            <th>Screen-thread work, typical / slow</th>
+            <th>3D draw per highway</th>
+            <th>Audio callback</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Full (one highway)</td>
+            <td>Ghost of Perdition @ 2:00</td>
+            <td>59.8</td>
+            <td>4.3&nbsp;ms / 8.2&nbsp;ms</td>
+            <td>2.05&nbsp;ms</td>
+            <td>0.021&nbsp;ms</td>
+          </tr>
+          <tr>
+            <td>4 Quarter</td>
+            <td>Stairway to Heaven @ 2:00</td>
+            <td>59.9</td>
+            <td>4.0&nbsp;ms / 7.4&nbsp;ms</td>
+            <td>0.70&nbsp;ms</td>
+            <td>0.020&nbsp;ms</td>
+          </tr>
+          <tr>
+            <td>3 highways + lyrics</td>
+            <td>Ghost of Perdition @ 3:00</td>
+            <td>57.6</td>
+            <td>14.4&nbsp;ms / 22.4&nbsp;ms</td>
+            <td>2.90&nbsp;ms</td>
+            <td>0.020&nbsp;ms</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        “Typical / slow” is the median and the 99th percentile of
+        screen-thread work inside the frame, after vsync wait is left
+        out. On this 4&nbsp;Quarter run two of the four cells were
+        TabSheet, so the 3D cost stayed close to a single highway. The
+        three-highway layout is the heavy case: typical work used most of
+        the 16.7&nbsp;ms frame, which matches the idea that batched
+        highway drawing is the screen thread’s bottleneck.
+      </p>
+      <p>
+        An 8-second CPU sample of 4&nbsp;Quarter Stairway on the same
+        machine agrees. Drawing the highway was the largest slice of
+        screen-thread work that was not vsync wait.
+      </p>
+      <table class="specs">
+        <thead>
+          <tr>
+            <th>Thread</th>
+            <th>What it does while a song plays</th>
+            <th>On this M3 Max sample</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Screen / main</td>
+            <td>
+              Draws every pane, reads input, and checks whether a
+              background job has finished
+            </td>
+            <td>
+              About 5,700 samples. Most of them were waiting for the next
+              refresh. The largest busy slice was
+              <code>highway_3d_draw</code>, the batched 3D layers
+            </td>
+          </tr>
+          <tr>
+            <td>Audio (Core Audio)</td>
+            <td>
+              Fills the next block of sound: song or stems, stretch,
+              volume, metronome clicks
+            </td>
+            <td>
+              Almost always waiting for the sound card. The callback
+              itself was about 0.02&nbsp;ms of a 21&nbsp;ms block
+            </td>
+          </tr>
+          <tr>
+            <td>Album-art worker</td>
+            <td>Decodes a cover when the catalog or backdrop needs one</td>
+            <td>Asleep on a condition wait</td>
+          </tr>
+          <tr>
+            <td>Library scan</td>
+            <td>Walks folders and updates the song cache</td>
+            <td>Idle during playback</td>
+          </tr>
+          <tr>
+            <td>Song loader</td>
+            <td>Opens the PSARC, unpacks charts, extracts audio</td>
+            <td>Idle once the song is playing</td>
+          </tr>
+          <tr>
+            <td>WEM decode</td>
+            <td>Converts Wwise audio when a song needs it</td>
+            <td>Idle during this playback</td>
+          </tr>
+          <tr>
+            <td>Stems worker</td>
+            <td>Runs Demucs in a separate process for the stems queue</td>
+            <td>Idle; no split was running</td>
+          </tr>
+          <tr>
+            <td>Preview decode</td>
+            <td>Plays a short catalog preview when nothing else is on</td>
+            <td>Idle while a song was playing</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        The screen thread is the bottleneck because every extra 3D
+        highway adds another pass of batched drawing. Audio stays cheap
+        even with stretch and a metronome. Loader, scan and stems work
+        only show up when you open a song, re-sync, or queue a split.
+        See also <a href="#threading">keeping the UI smooth</a>.
       </p>
 
       <h3 id="highway-bars">Bar lines (measure starts)</h3>
